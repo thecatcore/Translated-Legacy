@@ -129,7 +129,7 @@ public class LanguageScreen extends Screen {
         @Override
         protected void renderEntry(int index, int x, int y, int height, Tesselator tesselator) {
             Language language = languages[index];
-            LanguageScreen.this.drawCenteredString(LanguageScreen.this.textRenderer, String.format("%s (%s)", language.name(), language.region()), LanguageScreen.this.width / 2, y, 16777215);
+            LanguageScreen.this.drawCenteredString(LanguageScreen.this.textRenderer, String.format("%s (%s)", language.name(), language.region()), LanguageScreen.this.width / 2, y + 3, 16777215);
         }
 
         @Override
