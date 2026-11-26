@@ -17,10 +17,14 @@ public class GlyphContainer {
     }
 
     public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag) {
-        render(x, y, defaultColor, blitOffset, game, flag, 0, getWidth());
+        render(x, y, defaultColor, blitOffset, game, flag, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
-    public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag, int minX, int maxX) {
+    /**
+     * Renders this container with its pen starting at {@code x}, only drawing what lies
+     * between the screen columns {@code clipMin} and {@code clipMax}.
+     */
+    public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag, int clipMin, int clipMax) {
         int currentX = x;
 
         float alpha = (float)(defaultColor >> 24 & 255) / 255.0F;
@@ -54,21 +58,8 @@ public class GlyphContainer {
         NativeTexture boundTexture = null;
         boolean batchOpen = false;
 
-        int virtualX = 0;
-
         for (RenderableItem renderable : renderables) {
-            if (virtualX > maxX) break;
-
-            int widthToDraw = renderable.getWidth();
-
-            if (virtualX + widthToDraw > maxX) {
-                widthToDraw -= (virtualX + widthToDraw - maxX);
-            } else if (virtualX < minX && !(virtualX + widthToDraw < minX)) {
-                widthToDraw = (virtualX + widthToDraw - minX);
-            }
-
-            virtualX += renderable.getWidth();
-            if (widthToDraw < 1 || virtualX < minX) continue;
+            if (currentX >= clipMax) break;
 
             int currentY = y;
 
@@ -82,7 +73,9 @@ public class GlyphContainer {
 
             NativeTexture texture = renderable.getTexture();
 
-            if (texture != null && widthToDraw > 0) {
+            boolean italic = style != null && Boolean.TRUE.equals(style.italic);
+
+            if (texture != null) {
                 if (texture != boundTexture) {
                     if (batchOpen) {
                         game.endGlyphBatch();
@@ -97,27 +90,30 @@ public class GlyphContainer {
                     batchOpen = true;
                 }
 
-                renderable.drawBatchedWithMaxWidth(game, currentX, currentY, blitOffset, style != null ? style.italic : false, widthToDraw);
+                renderable.drawBatchedClipped(game, currentX, currentY, blitOffset, italic, clipMin, clipMax);
             }
 
-            int currentWidth = widthToDraw;
+            int currentWidth = renderable.getWidth();
 
             if (style != null) {
                 if (style.bold) {
                     if (texture != null) {
-                        renderable.drawBatchedWithMaxWidth(game, currentX + 1, currentY, blitOffset, style.italic, widthToDraw);
+                        renderable.drawBatchedClipped(game, currentX + 1, currentY, blitOffset, italic, clipMin, clipMax);
                     }
                     // Combining marks take no space of their own, their base letter already got wider
                     if (currentWidth > 0) currentWidth++;
                 }
 
-                if (hasDecorations && currentWidth > 0) {
+                int decorationStart = Math.max(currentX, clipMin);
+                int decorationEnd = Math.min(currentX + currentWidth, clipMax);
+
+                if (hasDecorations && decorationEnd > decorationStart) {
                     if (batchOpen) {
                         game.endGlyphBatch();
                         batchOpen = false;
                     }
 
-                    game.doDecorations(currentX, y, currentWidth, 9, Boolean.TRUE.equals(style.strikethrough), Boolean.TRUE.equals(style.underline));
+                    game.doDecorations(decorationStart, y, decorationEnd - decorationStart, 9, Boolean.TRUE.equals(style.strikethrough), Boolean.TRUE.equals(style.underline));
                 }
             }
 

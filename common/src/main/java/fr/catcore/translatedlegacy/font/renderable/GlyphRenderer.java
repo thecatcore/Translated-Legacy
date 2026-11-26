@@ -58,20 +58,6 @@ public class GlyphRenderer implements RenderableItem {
 
     @Override
     public void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {
-        float width = 0.0F;
-
-        if (this.fromX < 0) {
-            width = getGlyphWidth();
-        } else if (this.toX > this.fromX) {
-            float scale = this.glyph.getProvider().scalingFactor();
-            width = (this.toX - this.fromX) * scale;
-        }
-
-        drawBatched(game, x, y, blitoffset, italic, width);
-    }
-
-    @Override
-    public void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic, float width) {
         if (this.fromX < 0) {
             this.glyph.getProvider()
                     .drawBatched(
@@ -79,7 +65,7 @@ public class GlyphRenderer implements RenderableItem {
                             game,
                             x + this.offsetX,
                             y,
-                            width,
+                            getGlyphWidth(),
                             getHeight(),
                             blitoffset,
                             italic
@@ -94,7 +80,7 @@ public class GlyphRenderer implements RenderableItem {
                     this.toX,
                     x + this.offsetX + this.fromX * scale,
                     y,
-                    width,
+                    (this.toX - this.fromX) * scale,
                     getHeight(),
                     blitoffset,
                     italic
@@ -103,17 +89,49 @@ public class GlyphRenderer implements RenderableItem {
     }
 
     @Override
-    public void drawBatchedWithMaxWidth(GameProvider game, int x, int y, int blitoffset, boolean italic, float maxWidth) {
-        float width = 0.0F;
+    public void drawBatchedClipped(GameProvider game, int x, int y, int blitoffset, boolean italic, int clipMin, int clipMax) {
+        float scale = this.glyph.getProvider().scalingFactor();
 
-        if (this.fromX < 0) {
-            width = getGlyphWidth();
-        } else if (this.toX > this.fromX) {
-            float scale = this.glyph.getProvider().scalingFactor();
-            width = (this.toX - this.fromX) * scale;
+        // The quad is clipped where it is actually drawn rather than by the pen advance,
+        // as combining marks advance by 0 (or by the whole cluster) yet still draw their own glyph
+        int from = this.fromX < 0 ? 0 : this.fromX;
+        int to = this.fromX < 0 ? this.glyph.getWidth() : this.toX;
+
+        if (to <= from) return;
+
+        float left = x + this.offsetX + from * scale;
+        float right = this.fromX < 0 ? left + getGlyphWidth() : left + (to - from) * scale;
+
+        if (right <= clipMin || left >= clipMax) return;
+
+        if (left >= clipMin && right <= clipMax) {
+            drawBatched(game, x, y, blitoffset, italic);
+            return;
         }
 
-        drawBatched(game, x, y, blitoffset, italic, Math.min(width, maxWidth));
+        // Crop whole texel columns, so the visible part is cut off rather than squashed
+        float texelWidth = (right - left) / (to - from);
+
+        int clippedFrom = from;
+        int clippedTo = to;
+
+        if (left < clipMin) clippedFrom += (int) Math.ceil((clipMin - left) / texelWidth);
+        if (right > clipMax) clippedTo -= (int) Math.ceil((right - clipMax) / texelWidth);
+
+        if (clippedTo <= clippedFrom) return;
+
+        this.glyph.drawBatched(
+                game,
+                getTexture(),
+                clippedFrom,
+                clippedTo,
+                left + (clippedFrom - from) * texelWidth,
+                y,
+                (clippedTo - clippedFrom) * texelWidth,
+                getHeight(),
+                blitoffset,
+                italic
+        );
     }
 
     @Override

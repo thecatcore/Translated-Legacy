@@ -25,13 +25,14 @@ public interface RenderableItem {
     /**
      * Adds this item's quad(s) to an already-open batch; see {@link GameProvider#beginGlyphBatch()}.
      */
-    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {
-        drawBatched(game, x, y, blitoffset, italic, getWidth());
-    }
-    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic, float width) {}
+    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {}
 
-    default void drawBatchedWithMaxWidth(GameProvider game, int x, int y, int blitoffset, boolean italic, float maxWidth) {
-        drawBatched(game, x, y, blitoffset, italic, Math.min(getWidth(), maxWidth));
+    /**
+     * Same as {@link #drawBatched(GameProvider, int, int, int, boolean)}, but only draws the part
+     * of the item that lies between the screen columns {@code clipMin} and {@code clipMax}.
+     */
+    default void drawBatchedClipped(GameProvider game, int x, int y, int blitoffset, boolean italic, int clipMin, int clipMax) {
+        drawBatched(game, x, y, blitoffset, italic);
     }
 
     default String getVisualString() {

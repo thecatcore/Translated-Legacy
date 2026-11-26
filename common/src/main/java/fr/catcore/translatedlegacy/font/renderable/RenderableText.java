@@ -13,20 +13,34 @@ public class RenderableText {
     }
 
     public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag) {
-        render(x, y, defaultColor, blitOffset, game, flag, 0, getWidth());
-    }
-
-    public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag, int minX, int maxX) {
         int currentX = x;
-        int virtualX = 0;
 
         for (GlyphContainer container : this.containers) {
-            if (virtualX > maxX) break;
-            virtualX += container.getWidth();
-            if (virtualX < minX) continue;
-
-            container.render(currentX, y, defaultColor, blitOffset, game, flag, minX, maxX);
+            container.render(currentX, y, defaultColor, blitOffset, game, flag);
             currentX += container.getWidth();
+        }
+    }
+
+    /**
+     * Renders the part of the text between {@code minX} and {@code maxX}, measured from the
+     * start of the text, with {@code minX} placed at {@code x}.
+     */
+    public void render(int x, int y, int defaultColor, int blitOffset, GameProvider game, boolean flag, int minX, int maxX) {
+        int clipMin = x;
+        int clipMax = x + maxX - minX;
+        int currentX = x - minX;
+
+        for (GlyphContainer container : this.containers) {
+            if (currentX >= clipMax) break;
+
+            int width = container.getWidth();
+
+            // Combining marks can draw slightly outside their container, so only skip containers well out of view
+            if (currentX + width + 8 > clipMin) {
+                container.render(currentX, y, defaultColor, blitOffset, game, flag, clipMin, clipMax);
+            }
+
+            currentX += width;
         }
     }
 
