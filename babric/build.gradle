@@ -19,6 +19,7 @@ allprojects {
 
 		implementation "com.google.code.gson:gson:2.8.9"
 		implementation "blue.endless:jankson:1.2.1"
+		implementation "org.apache.commons:commons-lang3:3.12.0"
 	}
 }
 

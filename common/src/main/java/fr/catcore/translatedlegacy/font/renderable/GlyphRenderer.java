@@ -58,6 +58,20 @@ public class GlyphRenderer implements RenderableItem {
 
     @Override
     public void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {
+        float width = 0.0F;
+
+        if (this.fromX < 0) {
+            width = getGlyphWidth();
+        } else if (this.toX > this.fromX) {
+            float scale = this.glyph.getProvider().scalingFactor();
+            width = (this.toX - this.fromX) * scale;
+        }
+
+        drawBatched(game, x, y, blitoffset, italic, width);
+    }
+
+    @Override
+    public void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic, float width) {
         if (this.fromX < 0) {
             this.glyph.getProvider()
                     .drawBatched(
@@ -65,7 +79,7 @@ public class GlyphRenderer implements RenderableItem {
                             game,
                             x + this.offsetX,
                             y,
-                            getGlyphWidth(),
+                            width,
                             getHeight(),
                             blitoffset,
                             italic
@@ -80,12 +94,26 @@ public class GlyphRenderer implements RenderableItem {
                     this.toX,
                     x + this.offsetX + this.fromX * scale,
                     y,
-                    (this.toX - this.fromX) * scale,
+                    width,
                     getHeight(),
                     blitoffset,
                     italic
             );
         }
+    }
+
+    @Override
+    public void drawBatchedWithMaxWidth(GameProvider game, int x, int y, int blitoffset, boolean italic, float maxWidth) {
+        float width = 0.0F;
+
+        if (this.fromX < 0) {
+            width = getGlyphWidth();
+        } else if (this.toX > this.fromX) {
+            float scale = this.glyph.getProvider().scalingFactor();
+            width = (this.toX - this.fromX) * scale;
+        }
+
+        drawBatched(game, x, y, blitoffset, italic, Math.min(width, maxWidth));
     }
 
     @Override
@@ -100,5 +128,10 @@ public class GlyphRenderer implements RenderableItem {
     @Override
     public int getHeight() {
         return (int) (glyph.getHeight() * glyph.getProvider().scalingFactor());
+    }
+
+    @Override
+    public String getVisualString() {
+        return String.valueOf(glyph.getChar());
     }
 }

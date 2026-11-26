@@ -17,4 +17,9 @@ public class SpaceRenderer implements RenderableItem {
     public int getHeight() {
         return 8;
     }
+
+    @Override
+    public String getVisualString() {
+        return " ";
+    }
 }

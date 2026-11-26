@@ -259,6 +259,26 @@ public class TextRenderer {
         return renderableText.getHeight();
     }
 
+    public static int draw(String string, int x, int y, int color, boolean flag, int minX, int maxX) {
+        if (string == null || string.isEmpty()) return 8;
+
+        RenderableText renderableText = getRenderableText(string);
+
+        if (flag) {
+            int c = color & -16777216;
+            color = (color & 16579836) >> 2;
+            color += c;
+        }
+
+        renderableText.render(x, y, color, 0, game, flag, minX, maxX);
+
+        if (renderableText.getHeight() > 8) {
+            return renderableText.getHeight() - 2;
+        }
+
+        return renderableText.getHeight();
+    }
+
     public static int getTextWidth(String string) {
         if (string == null || string.isEmpty()) return 0;
 

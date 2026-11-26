@@ -25,5 +25,16 @@ public interface RenderableItem {
     /**
      * Adds this item's quad(s) to an already-open batch; see {@link GameProvider#beginGlyphBatch()}.
      */
-    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {}
+    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic) {
+        drawBatched(game, x, y, blitoffset, italic, getWidth());
+    }
+    default void drawBatched(GameProvider game, int x, int y, int blitoffset, boolean italic, float width) {}
+
+    default void drawBatchedWithMaxWidth(GameProvider game, int x, int y, int blitoffset, boolean italic, float maxWidth) {
+        drawBatched(game, x, y, blitoffset, italic, Math.min(getWidth(), maxWidth));
+    }
+
+    default String getVisualString() {
+        return "";
+    }
 }

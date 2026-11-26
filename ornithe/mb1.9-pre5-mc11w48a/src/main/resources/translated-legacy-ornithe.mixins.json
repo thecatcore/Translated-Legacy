@@ -10,6 +10,7 @@
   ],
   "client": [
     "client.AchievementsScreenMixin",
+    "client.ButtonWidgetMixin",
     "client.GameOptionsMixin",
     "client.LanguageManagerMixin",
     "client.ListWidgetMixin",

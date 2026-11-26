@@ -11,6 +11,12 @@ public class TextUtils {
     private static final Locale THAI = new Locale("th");
     private static final char RIGHT_TO_LEFT_MARK = '\u200F';
 
+    /**
+     * In milliseconds
+     */
+    public static final int SCROLL_SPEED = 100;
+    public static final int SCROLL_PAUSE = 5000;
+
     public static int isCharacterAllowed(int character) {
         return character != 167 && character >= ' ' && character != 127 ? 0 : -1;
     }
