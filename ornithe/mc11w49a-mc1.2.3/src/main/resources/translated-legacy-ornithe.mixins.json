@@ -7,7 +7,7 @@
   ],
   "client": [
     "client.LanguageOptionsScreen_LanguageSelectionListWidgetMixin",
-    "client.LanguageOptionsScreenMixin",
+    "client.LanguageOptionsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

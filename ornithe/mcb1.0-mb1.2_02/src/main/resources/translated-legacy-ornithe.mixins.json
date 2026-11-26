@@ -7,7 +7,6 @@
     "LocaleMixin"
   ],
   "client": [
-    "client.ButtonWidgetMixin",
     "client.GameOptionsMixin",
     "client.LanguageManagerMixin",
     "client.OptionsScreenMixin",

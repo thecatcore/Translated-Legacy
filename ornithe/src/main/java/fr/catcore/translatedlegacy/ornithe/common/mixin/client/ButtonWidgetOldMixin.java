@@ -1,9 +1,11 @@
-package fr.catcore.translatedlegacy.ornithe.mixin.client;
+package fr.catcore.translatedlegacy.ornithe.common.mixin.client;
 
 import fr.catcore.translatedlegacy.util.TextUtils;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderer;
+import net.ornithemc.conditionalmixin.annotations.Conditional;
+import net.ornithemc.conditionalmixin.annotations.Version;
 import org.apache.commons.lang3.time.StopWatch;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,8 +14,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@Conditional(minecraftVersion = @Version("<11w49a"))
 @Mixin(ButtonWidget.class)
-public class ButtonWidgetMixin extends GuiElement {
+public class ButtonWidgetOldMixin extends GuiElement {
     @Shadow
     protected int width;
 
@@ -22,6 +25,8 @@ public class ButtonWidgetMixin extends GuiElement {
 
     @Shadow
     public String message;
+
+
     @Unique
     private int tl$messageWidth;
     @Unique
