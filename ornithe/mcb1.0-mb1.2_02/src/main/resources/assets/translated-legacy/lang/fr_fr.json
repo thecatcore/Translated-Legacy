@@ -4,5 +4,9 @@
   "menu.savingLevel": "Sauvegarde du niveau",
 
   "_comment_3": "pre b1.9-pre2 translations",
-  "deathScreen.titleMenu": "Menu des titres"
+  "deathScreen.titleMenu": "Menu des titres",
+
+  "_comment_4": "pre b1.2 translations",
+  "selectWorld.deleteWarning": "\"%s\" sera perdu pour toujours !",
+  "selectWorld.deleteTitle": "Supprimer le monde"
 }

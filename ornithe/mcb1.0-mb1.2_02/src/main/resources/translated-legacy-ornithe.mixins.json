@@ -11,7 +11,9 @@
     "client.LanguageManagerMixin",
     "client.OptionsScreenMixin",
     "client.TextRendererMixin",
-    "client.translations.DeathScreenMixin"
+    "client.translations.ConfirmScreenMixin",
+    "client.translations.DeathScreenMixin",
+    "client.translations.DeleteWorldScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

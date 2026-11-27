@@ -23,3 +23,6 @@ backport.multiplayer.status.server_out_of_date=Server out of date!
 backport.selectServer.hiddenAddress=(Hidden)
 backport.multiplayer.status.cannot_connect=Can't connect to server
 backport.multiplayer.status.pinging=Pinging...
+backport.selectWorld.deleteQuestion=Are you sure you want to delete this world?
+backport.gui.yes=Yes
+backport.gui.no=No
