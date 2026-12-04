@@ -20,6 +20,7 @@ public class BitmapGlyphProvider implements GlyphProvider {
     private final List<int[]> chars = new ArrayList<>();
     private final Set<Character> charSet;
     private NativeTexture fullTexture;
+    private float scale = 1.0f;
 
     public BitmapGlyphProvider(JsonObject obj) {
         String path = obj.get("file").getAsString();
@@ -70,6 +71,11 @@ public class BitmapGlyphProvider implements GlyphProvider {
     }
 
     @Override
+    public float scalingFactor() {
+        return scale;
+    }
+
+    @Override
     public void load() throws IOException {
         NativeImage fullImage = NativeImage.read(NativeImage.Format.RGBA, TextRenderer.getGameProvider().getResource(texturePath));
         fullTexture = new NativeTexture(fullImage);
@@ -78,7 +84,20 @@ public class BitmapGlyphProvider implements GlyphProvider {
         int imageHeight = fullTexture.getHeight();
         int columnWidth = imageWidth / this.chars.get(0).length;
         int rowHeight = imageHeight / this.chars.size();
-        float scaleFactor = (float) this.height / (float) rowHeight;
+
+        int actualHeight = this.height;
+
+        if (imageHeight == imageWidth) {
+            actualHeight = rowHeight;
+
+            if (actualHeight != this.height) {
+                scale = this.height / (float) actualHeight;
+            } else {
+                scale = 1.0f;
+            }
+        }
+
+        float scaleFactor = (float) actualHeight / (float) rowHeight;
 
         for (int rowIndex = 0; rowIndex < this.chars.size(); rowIndex++) {
             int[] row = this.chars.get(rowIndex);
@@ -93,7 +112,7 @@ public class BitmapGlyphProvider implements GlyphProvider {
                     int y = rowIndex * rowHeight;
                     int width = (int)(0.5D + (double)((float)startingX * scaleFactor)) + 1;
 
-                    glyphs.put((char) currentChar, new BitmapGlyph(width, this.height, x, y, currentChar, this));
+                    glyphs.put((char) currentChar, new BitmapGlyph(width, actualHeight, x, y, currentChar, this));
                 }
             }
         }

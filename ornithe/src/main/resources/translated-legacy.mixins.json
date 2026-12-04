@@ -10,13 +10,14 @@
     "translations.WorldMixin"
   ],
   "client": [
-    "client.ButtonWidgetOldMixin",
     "client.ButtonWidgetNewMixin",
+    "client.ButtonWidgetOldMixin",
     "client.ChatMessagePacketMixin",
     "client.ChatScreenMixin",
     "client.DisconnectPacketMixin",
     "client.OpenInventoryMenuPacketMixin",
     "client.SignEditScreenMixin",
+    "client.font.TextRendererMixin",
     "client.translations.AchievementsScreenMixin_Old",
     "client.translations.BrewingStandScreenMixin",
     "client.translations.ChestBlockEntityMixin",
